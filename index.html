@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Éco Challenge – Révisions Première STMG</title>
+<style>
+:root{
+  --bg:#f6f7fb; --card:#ffffff; --ink:#182033; --muted:#6b7280;
+  --primary:#5b5bd6; --primary2:#7c3aed; --ok:#0f9d68; --bad:#dc4c64;
+  --line:#e8eaf2; --soft:#f0efff; --gold:#f4b942;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  background:radial-gradient(circle at 15% 0%,#ebe9ff 0,transparent 28%),
+             radial-gradient(circle at 90% 12%,#e7f5ff 0,transparent 22%),var(--bg);
+  color:var(--ink); min-height:100vh;
+}
+.app{max-width:920px;margin:auto;padding:22px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:850}
+.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--primary),var(--primary2));
+display:grid;place-items:center;color:white;font-size:24px;box-shadow:0 10px 24px #5b5bd633}
+.tag{font-size:12px;font-weight:750;background:#fff;padding:8px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.card{background:rgba(255,255,255,.94);border:1px solid rgba(226,228,238,.9);border-radius:26px;padding:28px;
+box-shadow:0 20px 55px rgba(32,41,74,.10);backdrop-filter:blur(8px)}
+.hero{padding:34px}
+.kicker{color:var(--primary);font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:12px}
+h1{font-size:clamp(29px,6vw,48px);line-height:1.03;margin:9px 0 12px;letter-spacing:-.04em}
+.hero p{font-size:17px;color:var(--muted);max-width:720px;line-height:1.55}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}
+.stat{background:#fafaff;border:1px solid var(--line);border-radius:18px;padding:16px}
+.stat strong{display:block;font-size:21px}
+.stat span{color:var(--muted);font-size:13px}
+.btn{border:0;border-radius:15px;padding:14px 18px;font-size:15px;font-weight:800;cursor:pointer;transition:.18s}
+.btn-primary{background:linear-gradient(135deg,var(--primary),var(--primary2));color:white;box-shadow:0 10px 20px #5b5bd62b}
+.btn:hover{transform:translateY(-1px)}
+.hidden{display:none!important}
+.progressRow{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:var(--muted);font-size:13px;font-weight:700}
+.progress{height:10px;background:#eceef5;border-radius:999px;overflow:hidden;margin-bottom:22px}
+.progress>div{height:100%;background:linear-gradient(90deg,var(--primary),#a855f7);transition:width .25s}
+.themeChip{display:inline-block;background:var(--soft);color:var(--primary);font-weight:800;font-size:12px;padding:7px 10px;border-radius:999px;margin-bottom:12px}
+.question{font-size:22px;line-height:1.38;font-weight:800;margin:0 0 18px}
+.context{background:#f8f9fc;border-left:4px solid #b8b8ff;border-radius:13px;padding:13px 15px;color:#4b5563;margin:0 0 18px;line-height:1.5}
+.answers{display:grid;gap:11px}
+.answer{width:100%;text-align:left;background:white;border:1.5px solid var(--line);border-radius:16px;padding:15px 16px;font-weight:680;
+cursor:pointer;display:flex;gap:12px;align-items:flex-start;transition:.15s;color:var(--ink)}
+.answer:hover{border-color:#b9b8ff;background:#fbfbff}
+.answer .letter{width:28px;height:28px;flex:none;border-radius:9px;background:#f0f1f6;display:grid;place-items:center;font-size:13px}
+.answer.selected{border-color:var(--primary);background:#f5f3ff}
+.answer.correct{border-color:#70d7ae;background:#effbf6}
+.answer.wrong{border-color:#f1a4b1;background:#fff3f5}
+.feedback{margin-top:18px;border-radius:16px;padding:16px;line-height:1.45}
+.feedback.ok{background:#eefaf5;color:#176345}
+.feedback.bad{background:#fff1f3;color:#8f2440}
+.footerActions{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:22px}
+.small{font-size:12px;color:var(--muted)}
+.resultScore{font-size:60px;font-weight:900;letter-spacing:-.06em;margin:4px 0}
+.grade{font-weight:900;font-size:21px;margin-bottom:8px}
+.breakdown{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:22px 0}
+.breakItem{background:#fafaff;border:1px solid var(--line);border-radius:16px;padding:13px}
+.breakItem strong{font-size:18px;display:block}
+.review{margin-top:24px;display:grid;gap:13px}
+.reviewItem{border:1px solid var(--line);border-radius:17px;padding:16px;background:#fff}
+.reviewItem summary{cursor:pointer;font-weight:800}
+.reviewItem p{color:#4b5563;line-height:1.5}
+.badgeOk,.badgeBad{font-size:11px;padding:4px 7px;border-radius:999px;margin-left:6px}
+.badgeOk{background:#e8f8f1;color:#13724e}.badgeBad{background:#ffecef;color:#a52d49}
+.confetti{font-size:42px}
+@media(max-width:640px){
+ .app{padding:12px}.card,.hero{padding:20px;border-radius:21px}.stats{grid-template-columns:1fr}
+ .question{font-size:19px}.topbar{align-items:flex-start}.tag{display:none}.resultScore{font-size:48px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><div class="logo">€</div><div>Éco Challenge<br><span style="font-size:12px;color:var(--muted);font-weight:650">Terminale STMG · Révisions Première</span></div></div>
+    <div class="tag">20 questions · niveau soutenu</div>
+  </div>
+
+  <section id="home" class="card hero">
+    <div class="kicker">Réactivation des acquis</div>
+    <h1>Es-tu vraiment prêt(e) pour l’économie de Terminale ?</h1>
+    <p>Un quiz exigeant pour réviser les notions fondamentales de Première STMG : choix économiques, création et répartition de la richesse, consommation et épargne, financement de l’économie et fonctionnement des marchés.</p>
+    <div class="stats">
+      <div class="stat"><strong>20</strong><span>questions de réflexion</span></div>
+      <div class="stat"><strong>5 thèmes</strong><span>tout le programme d’économie de Première</span></div>
+      <div class="stat"><strong>Correction</strong><span>explication après chaque réponse</span></div>
+    </div>
+    <button class="btn btn-primary" onclick="startQuiz()">Commencer le challenge →</button>
+  </section>
+
+  <section id="quiz" class="card hidden">
+    <div class="progressRow"><span id="counter"></span><span id="scoreLive">Score : 0</span></div>
+    <div class="progress"><div id="progressBar"></div></div>
+    <div id="theme" class="themeChip"></div>
+    <div id="context" class="context hidden"></div>
+    <h2 id="question" class="question"></h2>
+    <div id="answers" class="answers"></div>
+    <div id="feedback" class="feedback hidden"></div>
+    <div class="footerActions">
+      <span class="small">Une seule réponse correcte.</span>
+      <button id="nextBtn" class="btn btn-primary hidden" onclick="nextQuestion()">Question suivante →</button>
+    </div>
+  </section>
+
+  <section id="result" class="card hidden">
+    <div class="confetti" id="confetti">🏆</div>
+    <div class="kicker">Résultat final</div>
+    <div class="resultScore" id="finalScore"></div>
+    <div class="grade" id="grade"></div>
+    <p id="message" style="color:var(--muted);line-height:1.55"></p>
+    <div class="breakdown" id="breakdown"></div>
+    <button class="btn btn-primary" onclick="restartQuiz()">Recommencer</button>
+    <div class="review" id="review"></div>
+  </section>
+</div>
+
+<script>
+const questions = [
+{
+theme:"Thème 1 · Choix économiques",
+q:"Un élève dispose de 30 €. Il hésite entre acheter un manuel à 30 € ou aller au cinéma deux fois pour 15 € chaque séance. Il choisit le manuel. Quel est son coût d’opportunité ?",
+a:["30 €, car c’est le prix du manuel","Le plaisir procuré par le manuel","Les deux séances de cinéma auxquelles il renonce","15 €, car c’est le prix d’une séance"],
+c:2,
+e:"Le coût d’opportunité correspond à la meilleure possibilité à laquelle on renonce lorsqu’on fait un choix. Ici, acheter le manuel implique de renoncer aux deux séances de cinéma."
+},
+{
+theme:"Thème 1 · Choix économiques",
+q:"Une consommatrice retire 10 unités de satisfaction du 1er café, 7 du 2e, 3 du 3e et −1 du 4e. Quelle proposition décrit correctement l’utilité marginale ?",
+a:["Elle augmente avec chaque café consommé","Elle correspond à la satisfaction totale procurée par tous les cafés","Elle diminue ici à mesure que la consommation augmente","Elle ne peut jamais devenir négative"],
+c:2,
+e:"L’utilité marginale mesure la satisfaction apportée par une unité supplémentaire. Ici : 10, puis 7, puis 3, puis −1. Elle est donc décroissante et peut devenir négative."
+},
+{
+theme:"Thème 1 · Agents et monnaie",
+q:"Une banque commerciale accorde un crédit immobilier à un ménage. Dans le circuit économique, cette opération illustre principalement :",
+a:["Un flux réel du ménage vers la banque","Un financement associé à un flux monétaire","Une opération de production non marchande","Une destruction automatique de monnaie"],
+c:1,
+e:"Le crédit est une opération de financement et donne lieu à des flux monétaires. Les banques participent aussi à la création monétaire lorsqu’elles accordent des crédits."
+},
+{
+theme:"Thème 1 · Monnaie",
+q:"Quand un ordinateur est affiché à 899 €, quelle fonction de la monnaie est directement mobilisée ?",
+a:["Réserve de valeur","Unité de compte","Intermédiaire des échanges uniquement","Instrument de politique budgétaire"],
+c:1,
+e:"L’affichage d’un prix en euros permet de mesurer et comparer la valeur des biens : c’est la fonction d’unité de compte."
+},
+{
+theme:"Thème 2 · Création de richesse",
+q:"Une entreprise réalise 800 000 € de chiffre d’affaires et consomme 470 000 € de biens et services achetés à d’autres entreprises pour produire. Quelle est sa valeur ajoutée ?",
+a:["1 270 000 €","800 000 €","470 000 €","330 000 €"],
+c:3,
+e:"Valeur ajoutée = valeur de la production − consommations intermédiaires. Ici : 800 000 − 470 000 = 330 000 €."
+},
+{
+theme:"Thème 2 · PIB",
+q:"Pourquoi additionner directement tous les chiffres d’affaires des entreprises surestimerait-il la richesse créée dans une économie ?",
+a:["Parce que les chiffres d’affaires sont toujours exprimés TTC","Parce que certaines productions seraient comptées plusieurs fois via les consommations intermédiaires","Parce que seuls les services créent de la richesse","Parce que le PIB ne mesure que la production publique"],
+c:1,
+e:"Additionner les chiffres d’affaires compterait plusieurs fois la valeur des biens intermédiaires. La valeur ajoutée évite ces doubles comptes."
+},
+{
+theme:"Thème 2 · Répartition",
+q:"Parmi les propositions suivantes, laquelle relève de la répartition primaire des revenus ?",
+a:["Le versement d’une allocation logement","Le paiement d’un salaire en contrepartie du travail","Le remboursement d’une consultation par l’Assurance maladie","Le versement du RSA"],
+c:1,
+e:"La répartition primaire rémunère la participation à la production : salaires, revenus du capital, revenus mixtes. Les prestations sociales relèvent de la redistribution."
+},
+{
+theme:"Thème 2 · Redistribution",
+q:"Un ménage reçoit 38 000 € de revenus primaires, verse 8 000 € d’impôts et cotisations et reçoit 5 000 € de prestations sociales. Son revenu disponible est de :",
+a:["25 000 €","30 000 €","35 000 €","51 000 €"],
+c:2,
+e:"Revenu disponible = revenus primaires − prélèvements obligatoires + prestations sociales = 38 000 − 8 000 + 5 000 = 35 000 €."
+},
+{
+theme:"Thème 3 · Consommation et épargne",
+q:"Un ménage dispose de 3 000 € de revenu disponible et consomme 2 550 €. Son taux d’épargne est :",
+a:["10 %","15 %","17,6 %","85 %"],
+c:1,
+e:"Épargne = 3 000 − 2 550 = 450 €. Taux d’épargne = 450 / 3 000 × 100 = 15 %."
+},
+{
+theme:"Thème 3 · Consommation",
+q:"Le revenu disponible d’un ménage augmente de 10 %, mais sa consommation n’augmente que de 6 %. Toutes choses égales par ailleurs, on peut en déduire que :",
+a:["Son taux d’épargne diminue nécessairement","Sa propension moyenne à consommer augmente nécessairement","La part du revenu épargnée tend à augmenter","Son pouvoir d’achat diminue nécessairement"],
+c:2,
+e:"Si la consommation progresse moins vite que le revenu, la part du revenu consacrée à l’épargne tend à augmenter."
+},
+{
+theme:"Thème 3 · Pouvoir d’achat",
+q:"Le revenu nominal d’un ménage augmente de 3 % sur l’année tandis que les prix à la consommation augmentent de 5 %. Que peut-on conclure approximativement ?",
+a:["Son pouvoir d’achat augmente d’environ 8 %","Son pouvoir d’achat augmente d’environ 2 %","Son pouvoir d’achat baisse d’environ 2 %","Son pouvoir d’achat est inchangé"],
+c:2,
+e:"Le pouvoir d’achat dépend de l’évolution du revenu relativement à celle des prix. À première approximation : +3 % − 5 % ≈ −2 %."
+},
+{
+theme:"Thème 3 · Arbitrage",
+q:"Une hausse importante des taux d’intérêt peut, toutes choses égales par ailleurs, inciter certains ménages à :",
+a:["Épargner davantage car la rémunération de l’épargne devient plus attractive","Consommer davantage car emprunter devient moins cher","Réduire l’épargne car elle rapporte davantage","Ne modifier aucun arbitrage possible"],
+c:0,
+e:"Des taux d’intérêt plus élevés peuvent rendre l’épargne plus attractive et le crédit plus coûteux, ce qui peut favoriser l’épargne au détriment de certaines consommations."
+},
+{
+theme:"Thème 4 · Financement",
+q:"Une entreprise finance l’achat d’une nouvelle machine uniquement grâce à ses bénéfices conservés des années précédentes. Il s’agit :",
+a:["D’un financement externe direct","D’un financement externe indirect","D’un autofinancement","D’une émission obligataire"],
+c:2,
+e:"L’utilisation de ressources internes dégagées par l’entreprise correspond à l’autofinancement."
+},
+{
+theme:"Thème 4 · Financement",
+q:"Une grande entreprise émet des obligations achetées directement par des investisseurs sur le marché financier. Ce financement est :",
+a:["Interne","Externe direct","Externe indirect","Exclusivement bancaire"],
+c:1,
+e:"L’entreprise obtient directement des fonds auprès des investisseurs via des titres financiers : c’est un financement externe direct."
+},
+{
+theme:"Thème 4 · Banque et crédit",
+q:"Quelle affirmation distingue le mieux une action d’une obligation ?",
+a:["Une action représente une dette, une obligation une part de propriété","Une action représente une part du capital, une obligation une créance sur l’émetteur","Les deux donnent toujours un revenu fixe","Une obligation donne toujours un droit de vote"],
+c:1,
+e:"L’action est un titre de propriété représentant une fraction du capital. L’obligation est un titre de créance : l’investisseur prête des fonds à l’émetteur."
+},
+{
+theme:"Thème 4 · Banque centrale",
+q:"Lorsque la banque centrale relève fortement ses taux directeurs, quel effet est généralement recherché à court terme ?",
+a:["Rendre le crédit moins coûteux pour stimuler la demande","Favoriser une accélération de la création monétaire","Ralentir le crédit et la demande afin de limiter les tensions inflationnistes","Augmenter directement les dépenses publiques"],
+c:2,
+e:"Des taux directeurs plus élevés tendent à renchérir le crédit, ce qui freine emprunts, demande et création monétaire. C’est un levier de politique monétaire, non budgétaire."
+},
+{
+theme:"Thème 5 · Marchés",
+q:"Sur un marché, le prix d’un bien augmente de 10 % et la quantité demandée diminue de 25 %. L’élasticité-prix de la demande est approximativement :",
+a:["−2,5","−0,4","+2,5","+0,4"],
+c:0,
+e:"Élasticité-prix = variation % de la demande / variation % du prix = −25 / +10 = −2,5. La demande est ici très sensible au prix."
+},
+{
+theme:"Thème 5 · Concurrence",
+q:"Quatre entreprises détiennent respectivement 45 %, 30 %, 15 % et 10 % d’un marché. La structure est le plus vraisemblablement :",
+a:["Un monopole","Un oligopole","Une concurrence atomistique parfaite","Un marché sans concentration"],
+c:1,
+e:"Le marché est dominé par un petit nombre d’entreprises détenant l’essentiel des parts de marché : c’est une situation d’oligopole."
+},
+{
+theme:"Thème 5 · Coûts",
+q:"Le coût total d’une entreprise passe de 12 000 € pour 100 unités à 12 180 € pour 101 unités. Quel est le coût marginal de la 101e unité ?",
+a:["120 €","121,80 €","180 €","12 180 €"],
+c:2,
+e:"Le coût marginal est le coût supplémentaire lié à la production d’une unité de plus : 12 180 − 12 000 = 180 €."
+},
+{
+theme:"Thème 5 · Stratégies concurrentielles",
+q:"Une entreprise vend un produit technologiquement différencié et difficilement substituable, ce qui lui permet de pratiquer un prix supérieur à celui de nombreux concurrents. Quelle explication est la plus pertinente ?",
+a:["La différenciation peut réduire la pression concurrentielle et accroître le pouvoir de marché","Le prix d’équilibre disparaît dès qu’un produit est innovant","Toute innovation transforme automatiquement le marché en monopole légal","Un produit différencié devient nécessairement un bien public"],
+c:0,
+e:"La différenciation rend les produits moins parfaitement substituables. Elle peut donc diminuer la pression concurrentielle et donner à l’entreprise davantage de pouvoir sur son prix."
+}
+];
+
+let index=0, score=0, locked=false;
+let results=[];
+
+function startQuiz(){
+  document.getElementById('home').classList.add('hidden');
+  document.getElementById('result').classList.add('hidden');
+  document.getElementById('quiz').classList.remove('hidden');
+  index=0;score=0;results=[];renderQuestion();
+}
+function renderQuestion(){
+  locked=false;
+  const q=questions[index];
+  document.getElementById('counter').textContent=`Question ${index+1} / ${questions.length}`;
+  document.getElementById('scoreLive').textContent=`Score : ${score}`;
+  document.getElementById('progressBar').style.width=`${(index/questions.length)*100}%`;
+  document.getElementById('theme').textContent=q.theme;
+  document.getElementById('question').textContent=q.q;
+  const fb=document.getElementById('feedback'); fb.className='feedback hidden'; fb.innerHTML='';
+  document.getElementById('nextBtn').classList.add('hidden');
+  const box=document.getElementById('answers'); box.innerHTML='';
+  q.a.forEach((txt,i)=>{
+    const b=document.createElement('button');
+    b.className='answer';
+    b.innerHTML=`<span class="letter">${String.fromCharCode(65+i)}</span><span>${txt}</span>`;
+    b.onclick=()=>selectAnswer(i,b);
+    box.appendChild(b);
+  });
+}
+function selectAnswer(choice,btn){
+  if(locked)return; locked=true;
+  const q=questions[index];
+  const buttons=[...document.querySelectorAll('.answer')];
+  buttons.forEach((b,i)=>{
+    if(i===q.c)b.classList.add('correct');
+    if(i===choice && choice!==q.c)b.classList.add('wrong');
+    b.disabled=true;
+  });
+  const correct=choice===q.c;
+  if(correct)score++;
+  results.push({choice,correct});
+  document.getElementById('scoreLive').textContent=`Score : ${score}`;
+  const fb=document.getElementById('feedback');
+  fb.className='feedback '+(correct?'ok':'bad');
+  fb.innerHTML=`<strong>${correct?'✓ Bonne réponse':'✗ Réponse incorrecte'}</strong><br>${q.e}`;
+  const next=document.getElementById('nextBtn');
+  next.textContent=index===questions.length-1?'Voir mon résultat →':'Question suivante →';
+  next.classList.remove('hidden');
+}
+function nextQuestion(){
+  if(index<questions.length-1){index++;renderQuestion();}
+  else showResult();
+}
+function showResult(){
+  document.getElementById('quiz').classList.add('hidden');
+  document.getElementById('result').classList.remove('hidden');
+  document.getElementById('progressBar').style.width='100%';
+  document.getElementById('finalScore').textContent=`${score} / ${questions.length}`;
+  let grade,msg,emoji;
+  if(score>=18){grade="Expert(e) de Première STMG";msg="Excellent : les mécanismes sont maîtrisés et le raisonnement économique est solide.";emoji="🏆";}
+  else if(score>=15){grade="Très bon niveau";msg="Les acquis sont solides. Quelques notions méritent encore une réactivation ciblée.";emoji="🌟";}
+  else if(score>=12){grade="Niveau satisfaisant";msg="Les bases sont présentes, mais certaines notions clés doivent être consolidées avant d’attaquer la Terminale.";emoji="📈";}
+  else if(score>=8){grade="Révisions nécessaires";msg="Tu reconnais plusieurs notions, mais tu dois encore travailler les raisonnements, les calculs et les mécanismes économiques.";emoji="🧠";}
+  else{grade="Reprise des fondamentaux conseillée";msg="Il faut revoir les notions essentielles de Première avant de poursuivre : utilise les corrections pour cibler tes difficultés.";emoji="📚";}
+  document.getElementById('grade').textContent=grade;
+  document.getElementById('message').textContent=msg;
+  document.getElementById('confetti').textContent=emoji;
+
+  const themeStats={};
+  questions.forEach((q,i)=>{
+    const key=q.theme.split("·")[0].trim();
+    if(!themeStats[key])themeStats[key]={ok:0,total:0};
+    themeStats[key].total++;
+    if(results[i]?.correct)themeStats[key].ok++;
+  });
+  document.getElementById('breakdown').innerHTML=Object.entries(themeStats).map(([k,v])=>
+    `<div class="breakItem"><span>${k}</span><strong>${v.ok}/${v.total}</strong><span class="small">${Math.round(v.ok/v.total*100)} % réussi</span></div>`
+  ).join('');
+
+  document.getElementById('review').innerHTML='<h3>Revoir les 20 corrections</h3>'+questions.map((q,i)=>{
+    const r=results[i];
+    return `<details class="reviewItem"><summary>Q${i+1}. ${q.q} <span class="${r.correct?'badgeOk':'badgeBad'}">${r.correct?'Juste':'À revoir'}</span></summary>
+    <p><strong>Bonne réponse :</strong> ${q.a[q.c]}</p><p>${q.e}</p></details>`;
+  }).join('');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function restartQuiz(){
+  document.getElementById('result').classList.add('hidden');
+  document.getElementById('home').classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
